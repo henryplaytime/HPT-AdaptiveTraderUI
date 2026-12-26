@@ -1,5 +1,23 @@
 # 更新记录 / Changelog
 
+## v2.0.0 — SPT 5.0（IL2CPP）适配
+
+**本版将插件移植到 SPT 5.0（IL2CPP / BepInXDX 6），界面功能与 v1.x 保持一致。**
+
+### 更新内容
+- 适配 **SPT 5.0 / EFT 1.3.5.1.48982**（IL2CPP，Unity 6000.5.7f1），使用 BepInXDX 6（BepInEx 6.0.0-be.94）与 `.NET 10`。
+- 保留全部功能：顶部商人卡片条横向滚轮滚动、位置记忆、选中商人自动匹配；商人选择列表 `Wrap` / `Horizontal` / `None` 三种布局；玩家卡美化。
+- 三个补丁入口完成 IL2CPP 适配与验证：`TraderScreensGroup.Show`、`MerchantsList.Show`、`DisplayMoneyPanelTMPText.Show`。
+- 插件身份不变：GUID `com.henryplaytime.adaptivetraderui`、Mod 名 `henryplaytime-AdaptiveTraderUI`、DLL `HPT-AdaptiveTraderUI.dll`；配置文件路径与键名不变，v1.x 配置可直接沿用。
+- 诊断与失败安全机制保持不变：默认不写诊断文件，UI 节点缺失时回退原版布局。
+
+### 升级说明
+- 先删除或改名旧的商人界面模组 DLL（`Kaeno-TraderScrolling.dll`、`AdjustableTraderRows.dll`、`Kaeno-AdaptiveTraderUI.dll`，以及旧版 `HPT-AdaptiveTraderUI.dll`）再安装。
+- v2.0.0 仅适用于 SPT 5.0；**SPT 4.1.6（Mono / BepInEx 5）用户请继续使用 v1.1.0**，两个构建不能互换。
+
+### 已知限制
+- 仅针对 SPT 5.0 / EFT 1.3.5.1.48982 开发；与其它修改商人界面的模组未逐一验证兼容性。
+
 ## v1.1.0（2026-11-22）卡条记忆与匹配
 
 - 新增：**界面A（顶部商人卡片条）位置记忆**——重新进入商人界面时（含从角色页按 ESC 回到交易界面、从商人选择列表再次进入），卡条停在你上次滚到的位置，不再跳回第一张卡。位置只记在本次游戏进程内存里，不写盘，退出游戏即清空。

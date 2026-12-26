@@ -1,16 +1,19 @@
-﻿# 构建脚本 / Build script
+﻿# 构建脚本 / Build script（SPT 5.0 / IL2CPP，net10.0）
 #
 # 用法 / Usage（Windows PowerShell 5.1 或 PowerShell 7 均可）：
-#   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build.ps1 -GameDir "D:\SPT\Escape From Tarkov_4.1.6"
-#   （PowerShell 7 也可：pwsh -File scripts\build.ps1 -GameDir "...")
-#   $env:SPT_GAME_DIR = "D:\SPT\Escape From Tarkov_4.1.6"; powershell -File scripts\build.ps1
+#   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build.ps1
+#   （可选：-Configuration Debug）
+#
+# 前置条件 / Requirements:
+#   - .NET 10 SDK
+#   - 可访问 https://nuget.sp-tushonka.com/v3/index.json（仓库根目录的 nuget.config 已配好源与映射）
+#   - 不需要本机安装 SPT 5.0（编译引用来自 NuGet 包）
 #
 # 产物 / Output:
 #   artifacts\HPT-AdaptiveTraderUI.dll
 #   （构建中间产物仍在 bin\ 与 obj\，已加入 .gitignore）
 
 param(
-    [string]$GameDir = $env:SPT_GAME_DIR,
     [string]$Configuration = 'Release'
 )
 
@@ -25,30 +28,21 @@ if (-not (Test-Path -LiteralPath $csproj)) {
     throw "找不到 csproj: $csproj"
 }
 
-if ([string]::IsNullOrWhiteSpace($GameDir)) {
-    Write-Host '未指定 SPT 安装目录。' -ForegroundColor Yellow
-    Write-Host '请这样使用 / Usage:' -ForegroundColor Yellow
-    Write-Host '  powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build.ps1 -GameDir "D:\你的SPT目录\Escape From Tarkov_4.1.6"' -ForegroundColor Yellow
-    Write-Host '或设置环境变量 SPT_GAME_DIR 后直接运行本脚本。' -ForegroundColor Yellow
-    exit 1
-}
-
-if (-not (Test-Path -LiteralPath $GameDir)) {
-    throw "GameDir 不存在: $GameDir"
-}
-
-Write-Host '== HPT-AdaptiveTraderUI build ==' -ForegroundColor Cyan
-Write-Host "GameDir = $GameDir"
+Write-Host '== HPT-AdaptiveTraderUI (SPT 5.0 / IL2CPP) build ==' -ForegroundColor Cyan
 Write-Host "csproj  = $csproj"
 
-dotnet build $csproj -c $Configuration -p:GameDir="$GameDir"
-if ($LASTEXITCODE -ne 0) {
-    throw "dotnet build 失败（exit $LASTEXITCODE）"
+Push-Location $root
+try {
+    dotnet build $csproj -c $Configuration
+    if ($LASTEXITCODE -ne 0) {
+        throw "dotnet build 失败（exit $LASTEXITCODE）"
+    }
+} finally {
+    Pop-Location
 }
 
 $candidates = @(
-    (Join-Path $root "bin\$Configuration\$assemblyName.dll"),
-    (Join-Path $root "bin\$Configuration\netstandard2.1\$assemblyName.dll")
+    (Join-Path $root "bin\$Configuration\$assemblyName.dll")
 )
 $dll = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 if (-not $dll) {
@@ -65,4 +59,3 @@ Copy-Item -LiteralPath $dll -Destination $outDll -Force
 
 Write-Host "OK: $outDll" -ForegroundColor Green
 Get-FileHash -LiteralPath $outDll -Algorithm SHA256 | Format-List
-

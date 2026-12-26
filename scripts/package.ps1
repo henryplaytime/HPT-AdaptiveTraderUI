@@ -62,15 +62,18 @@ foreach ($doc in $docs) {
 
 $sample = Join-Path $Root 'config\com.henryplaytime.adaptivetraderui.cfg.sample'
 if (Test-Path -LiteralPath $sample) {
-    Copy-Item -LiteralPath $sample -Destination (Join-Path $stage 'com.henryplaytime.adaptivetraderui.cfg.sample') -Force
+    $sampleDir = Join-Path $stage 'config-sample'
+    New-Item -ItemType Directory -Force -Path $sampleDir | Out-Null
+    Copy-Item -LiteralPath $sample -Destination (Join-Path $sampleDir 'com.henryplaytime.adaptivetraderui.cfg.sample') -Force
 }
 
 $hash = (Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash
 @(
     "SHA256 (BepInEx/plugins/$assemblyName.dll) = $hash",
     '',
-    "# 说明：把本压缩包内的 BepInEx 文件夹解压到 SPT 游戏根目录；",
-    '# 旧的 Kaeno-TraderScrolling.dll 必须先删除或改名（本插件与它修改同一套商人界面，不能共存）。'
+    "# 说明：把本压缩包内的 BepInEx 文件夹解压到 SPT 5.0 游戏根目录（与 EscapeFromTarkov.exe 同级）；",
+    "# 旧的 Kaeno-TraderScrolling.dll / AdjustableTraderRows.dll / Kaeno-AdaptiveTraderUI.dll 必须先删除或改名。",
+    "# 本包仅适用于 SPT 5.0（IL2CPP / BepInXDX 6）；SPT 4.1.6 请使用 v1.1.0。"
 ) | Set-Content -LiteralPath (Join-Path $stage 'SHA256SUMS.txt') -Encoding UTF8
 
 $zip = Join-Path $artifacts ("$assemblyName-v$version.zip")

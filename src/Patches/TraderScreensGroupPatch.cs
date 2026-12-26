@@ -1,20 +1,24 @@
 using System;
 using System.Reflection;
 using EFT.UI;
-using SPT.Reflection.Patching;
+using HarmonyLib;
+using SPTushonka.Reflection.Patching;
 
 namespace AdaptiveTraderUI.Patches
 {
     /// <summary>
     /// 在 TraderScreensGroup.Show(TraderScreenController) 执行完后处理顶部商人卡片条（TraderCards）。
-    /// 4.1.6 反编译事实：Show() 内部先 method_4() 实例化所有 TraderCard，再 SelectTrader()，
-    /// 所以 postfix 时卡片已生成，可以安全读取容器子节点数量。
+    /// SPT 5.0 事实：EFT.UI.TraderScreensGroup.Show(EFT.UI.TraderScreensGroup+TraderScreenController)
+    /// 是独立的 native 方法（非内联、非共享体，spt-il2cpp-doctor inspect 已确认 Patchable）。
     /// </summary>
     internal sealed class TraderScreensGroupPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()
         {
-            return PatchTools.FindDeclaredMethod(typeof(TraderScreensGroup), "Show", 1);
+            return AccessTools.Method(
+                typeof(TraderScreensGroup),
+                nameof(TraderScreensGroup.Show),
+                new[] { typeof(TraderScreensGroup.TraderScreenController) });
         }
 
         [PatchPostfix]

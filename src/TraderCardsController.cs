@@ -1,8 +1,9 @@
 using System;
 using System.Collections;
-using System.Reflection;
 using EFT.UI;
+using Il2CppInterop.Runtime;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace AdaptiveTraderUI
@@ -30,12 +31,14 @@ namespace AdaptiveTraderUI
     {
         private const string ViewportObjectName = "KaenoAdaptiveViewport";
         private const float SideMargins = 16f;      // 左右各 8px，来自实测公式
-        private const BindingFlags FieldFlags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-        private static bool _reflectionResolved;
-        private static FieldInfo _containerField;
-        private static FieldInfo _spawnedCardsField;
-        private static FieldInfo _cardPrefabField;
+        /// <summary>
+        /// SPT 5.0 / IL2CPP：任何派生自 MonoBehaviour 的类都必须有 public (IntPtr) 构造函数并传给 base。
+        /// 游戏创建原生对象后把这个指针交给我们。
+        /// </summary>
+        public TraderCardsController(IntPtr pointer) : base(pointer)
+        {
+        }
 
         private TraderScreensGroup _screen;
         private RectTransform _content;
@@ -81,6 +84,23 @@ namespace AdaptiveTraderUI
         private bool _applyingScroll;
         private bool _scrollHookAttached;
 
+        // SPT 5.0 / IL2CPP：ScrollRect.onValueChanged 的 AddListener 只收 IL2CPP 的 UnityAction<Vector2>。
+        // 缓存一个实例，保证 Add/Remove 用的是同一个委托对象。
+        private UnityAction<Vector2> _stripScrolledHandler;
+
+        private UnityAction<Vector2> StripScrolledHandler
+        {
+            get
+            {
+                if (_stripScrolledHandler == null)
+                {
+                    _stripScrolledHandler = new Action<Vector2>(OnStripScrolled);
+                }
+
+                return _stripScrolledHandler;
+            }
+        }
+
         // v1.1.0：本次应用的触发原因（RequestApply 记录，ApplyNow 据此决定是否做位置决策）
         private string _applyReason = "Show";
 
@@ -96,11 +116,10 @@ namespace AdaptiveTraderUI
                     return;
                 }
 
-                ResolveReflection();
                 var container = ResolveContainer(screen, out var source);
                 if (container == null)
                 {
-                    Log.Warn("界面A（TraderCards）：找不到 TraderCards 容器（_traderCardsContainer 字段与 GameObject.Find 均失败），保持原版布局。");
+                    Log.Warn("界面A（TraderCards）：找不到 TraderCards 容器（_traderCardsContainer 属性与 GameObject.Find 均失败），保持原版布局。");
                     return;
                 }
 
@@ -119,57 +138,19 @@ namespace AdaptiveTraderUI
             }
         }
 
-        private static void ResolveReflection()
-        {
-            if (_reflectionResolved)
-            {
-                return;
-            }
-
-            _reflectionResolved = true;
-            try
-            {
-                var type = typeof(TraderScreensGroup);
-                _containerField = FindField(type, "_traderCardsContainer");
-                _spawnedCardsField = FindField(type, "_spawnedCards");
-                _cardPrefabField = FindField(type, "_traderCardPrefab");
-                Log.Debug("界面A 反射字段: container=" + (_containerField != null)
-                          + " spawnedCards=" + (_spawnedCardsField != null)
-                          + " cardPrefab=" + (_cardPrefabField != null));
-            }
-            catch (Exception ex)
-            {
-                Log.Exception("界面A 反射解析", ex);
-            }
-        }
-
-        private static FieldInfo FindField(Type type, string name)
-        {
-            var current = type;
-            while (current != null)
-            {
-                var field = current.GetField(name, FieldFlags | BindingFlags.DeclaredOnly);
-                if (field != null)
-                {
-                    return field;
-                }
-
-                current = current.BaseType;
-            }
-
-            return null;
-        }
-
         private static RectTransform ResolveContainer(TraderScreensGroup screen, out string source)
         {
             source = "none";
             try
             {
-                if (_containerField != null)
+                // SPT 5.0：interop 里原来的私有字段变成可直接访问的属性（Transform）。
+                var transform = screen._traderCardsContainer;
+                if (transform != null)
                 {
-                    if (_containerField.GetValue(screen) is Transform transform && transform is RectTransform rect)
+                    var rect = UILayoutTools.ToRect(transform);
+                    if (rect != null)
                     {
-                        source = "field _traderCardsContainer";
+                        source = "property _traderCardsContainer";
                         return rect;
                     }
                 }
@@ -187,7 +168,7 @@ namespace AdaptiveTraderUI
                     if (candidate != null && candidate.name == "TraderCards")
                     {
                         source = "GetComponentsInChildren";
-                        return candidate as RectTransform;
+                        return UILayoutTools.ToRect(candidate);
                     }
                 }
             }
@@ -202,7 +183,7 @@ namespace AdaptiveTraderUI
                 if (found != null)
                 {
                     source = "GameObject.Find";
-                    return found.transform as RectTransform;
+                    return UILayoutTools.ToRect(found.transform);
                 }
             }
             catch (Exception ex)
@@ -240,7 +221,8 @@ namespace AdaptiveTraderUI
 
             try
             {
-                _cardPrefab = _cardPrefabField == null ? null : _cardPrefabField.GetValue(_screen) as Component;
+                // SPT 5.0：_traderCardPrefab 是可直接读取的属性（TraderCard : UIElement : MonoBehaviour）。
+                _cardPrefab = _screen == null ? null : _screen._traderCardPrefab;
             }
             catch
             {
@@ -259,7 +241,7 @@ namespace AdaptiveTraderUI
 
                 var contentCorners = new Vector3[4];
                 _content.GetWorldCorners(contentCorners);
-                var parentRt = _contentSnapshot.Parent as RectTransform;
+                var parentRt = UILayoutTools.ToRect(_contentSnapshot.Parent);
                 if (parentRt == null)
                 {
                     return 8f;
@@ -570,13 +552,11 @@ namespace AdaptiveTraderUI
 
             try
             {
-                if (_spawnedCardsField != null && _screen != null)
+                // SPT 5.0：_spawnedCards 是可直接读取的 Il2CppSystem.Collections.Generic.List<TraderCard>。
+                var list = _screen == null ? null : _screen._spawnedCards;
+                if (list != null)
                 {
-                    var value = _spawnedCardsField.GetValue(_screen) as IList;
-                    if (value != null)
-                    {
-                        fromList = value.Count;
-                    }
+                    fromList = list.Count;
                 }
             }
             catch (Exception ex)
@@ -598,7 +578,7 @@ namespace AdaptiveTraderUI
             try
             {
                 ResolveRightPerson();
-                var parent = _contentSnapshot.Parent as RectTransform;
+                var parent = UILayoutTools.ToRect(_contentSnapshot.Parent);
                 if (_rightPerson == null || parent == null)
                 {
                     return fallback;
@@ -646,7 +626,7 @@ namespace AdaptiveTraderUI
                 {
                     for (var i = 0; i < _content.childCount; i++)
                     {
-                        var child = _content.GetChild(i) as RectTransform;
+                        var child = UILayoutTools.ToRect(_content.GetChild(i));
                         if (child == null || !child.gameObject.activeInHierarchy)
                         {
                             continue;
@@ -695,6 +675,30 @@ namespace AdaptiveTraderUI
 
             try
             {
+                // SPT 5.0：优先用 TraderScreensGroup 的 _playerPanel（"Right Person" 就是这块玩家面板），
+                // 不再只依赖节点名。
+                if (_screen != null)
+                {
+                    var playerPanel = _screen._playerPanel;
+                    if (playerPanel != null)
+                    {
+                        var panelRect = UILayoutTools.ToRect(playerPanel.transform);
+                        if (panelRect != null)
+                        {
+                            _rightPerson = panelRect;
+                            _rightPersonResolved = true;
+                            return;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Debug("通过 _playerPanel 定位 Right Person 失败: " + ex.Message);
+            }
+
+            try
+            {
                 if (_content == null || _content.parent == null)
                 {
                     return;
@@ -706,7 +710,7 @@ namespace AdaptiveTraderUI
                     var child = parent.GetChild(i);
                     if (child != null && string.Equals(child.name, "Right Person", StringComparison.Ordinal))
                     {
-                        _rightPerson = child as RectTransform;
+                        _rightPerson = UILayoutTools.ToRect(child);
                         _rightPersonResolved = true;
                         return;
                     }
@@ -804,7 +808,7 @@ namespace AdaptiveTraderUI
         {
             try
             {
-                var parent = _contentSnapshot.Parent as RectTransform;
+                var parent = UILayoutTools.ToRect(_contentSnapshot.Parent);
                 if (parent == null)
                 {
                     return null;
@@ -818,7 +822,8 @@ namespace AdaptiveTraderUI
 
                 if (_kaenoViewportRt == null || _kaenoViewportGo == null)
                 {
-                    _kaenoViewportGo = new GameObject(KaenoViewportObjectName, typeof(RectTransform));
+                    // SPT 5.0：GameObject 构造函数的组件类型参数是 Il2CppSystem.Type（不是 System.Type）。
+                    _kaenoViewportGo = new GameObject(KaenoViewportObjectName, Il2CppType.Of<RectTransform>());
                     _kaenoViewportRt = (RectTransform)_kaenoViewportGo.transform;
                     Log.Debug("界面A 已创建可见区 viewport: " + KaenoViewportObjectName);
                 }
@@ -1006,8 +1011,8 @@ namespace AdaptiveTraderUI
                 }
 
                 // 幂等：先摘再挂，重复应用不会产生重复监听。
-                _scroll.onValueChanged.RemoveListener(OnStripScrolled);
-                _scroll.onValueChanged.AddListener(OnStripScrolled);
+                _scroll.onValueChanged.RemoveListener(StripScrolledHandler);
+                _scroll.onValueChanged.AddListener(StripScrolledHandler);
                 _scrollHookAttached = true;
             }
             catch (Exception ex)
@@ -1027,7 +1032,7 @@ namespace AdaptiveTraderUI
 
                 if (_scroll != null)
                 {
-                    _scroll.onValueChanged.RemoveListener(OnStripScrolled);
+                    _scroll.onValueChanged.RemoveListener(StripScrolledHandler);
                 }
 
                 _scrollHookAttached = false;
@@ -1162,7 +1167,7 @@ namespace AdaptiveTraderUI
 
                 if (cardIndex < _content.childCount)
                 {
-                    var cardRect = _content.GetChild(cardIndex) as RectTransform;
+                    var cardRect = UILayoutTools.ToRect(_content.GetChild(cardIndex));
                     if (cardRect != null)
                     {
                         // 用四角换算（与 ComputeChildrenExtent 同一套测量）。

@@ -88,7 +88,7 @@ namespace AdaptiveTraderUI
                 {
                     for (var i = 0; i < content.childCount && i < 3; i++)
                     {
-                        var child = content.GetChild(i) as RectTransform;
+                        var child = UILayoutTools.ToRect(content.GetChild(i));
                         if (child != null)
                         {
                             DumpRect(line, "card[" + i + "]", child);
@@ -221,7 +221,7 @@ namespace AdaptiveTraderUI
                 {
                     for (var i = 0; i < container.childCount && i < 3; i++)
                     {
-                        var child = container.GetChild(i) as RectTransform;
+                        var child = UILayoutTools.ToRect(container.GetChild(i));
                         if (child != null)
                         {
                             DumpRect(line, "merchantCard[" + i + "]", child);
@@ -262,11 +262,9 @@ namespace AdaptiveTraderUI
                     return null;
                 }
 
-                var type = typeof(MerchantsList);
-                var field = type.GetField("_traderPanelTemplate",
-                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
-                var component = field == null ? null : field.GetValue(list) as Component;
-                return component == null ? null : component.transform as RectTransform;
+                // SPT 5.0：_traderPanelTemplate 是可直接读取的属性（TraderPanel : MonoBehaviour）。
+                var template = list._traderPanelTemplate;
+                return template == null ? null : UILayoutTools.ToRect(template.transform);
             }
             catch
             {
@@ -352,7 +350,7 @@ namespace AdaptiveTraderUI
                          + " active=" + rect.gameObject.activeSelf
                          + " " + UILayoutTools.RectOf(rect)
                          + " components=" + UILayoutTools.ComponentsOf(rect.gameObject));
-                    current = rect.parent as RectTransform;
+                    current = UILayoutTools.ToRect(rect.parent);
                 }
             }
             catch (Exception ex)
@@ -384,7 +382,7 @@ namespace AdaptiveTraderUI
                             .Append(mask != null ? "Mask" : string.Empty);
                     }
 
-                    current = current.parent as RectTransform;
+                    current = UILayoutTools.ToRect(current.parent);
                 }
 
                 line("ancestorMasks=" + (masks.Length == 0 ? "<none>" : masks.ToString()));
@@ -418,7 +416,7 @@ namespace AdaptiveTraderUI
 
                 for (var i = 0; i < root.childCount && nodes < MaxTreeNodes; i++)
                 {
-                    var child = root.GetChild(i) as RectTransform;
+                    var child = UILayoutTools.ToRect(root.GetChild(i));
                     if (child == null)
                     {
                         continue;

@@ -1,7 +1,7 @@
 using System;
 using System.Collections;
-using System.Reflection;
 using EFT.UI;
+using Il2CppInterop.Runtime;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -29,11 +29,13 @@ namespace AdaptiveTraderUI
     internal sealed class MerchantsListController : MonoBehaviour
     {
         private const string ViewportObjectName = "KaenoMerchantsViewport";
-        private const BindingFlags FieldFlags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-        private static bool _reflectionResolved;
-        private static FieldInfo _tradersContainerField;
-        private static FieldInfo _traderPanelTemplateField;
+        /// <summary>
+        /// SPT 5.0 / IL2CPP：任何派生自 MonoBehaviour 的类都必须有 public (IntPtr) 构造函数并传给 base。
+        /// </summary>
+        public MerchantsListController(IntPtr pointer) : base(pointer)
+        {
+        }
 
         private MerchantsList _list;
         private RectTransform _container;
@@ -80,11 +82,10 @@ namespace AdaptiveTraderUI
                     return;
                 }
 
-                ResolveReflection();
                 var container = ResolveContainer(list, out var source);
                 if (container == null)
                 {
-                    Log.Warn("界面B（Merchants List）：找不到 Traders Container（_tradersContainer 字段与按名字查找均失败），保持原版布局。");
+                    Log.Warn("界面B（Merchants List）：找不到 Traders Container（_tradersContainer 属性与按名字查找均失败），保持原版布局。");
                     return;
                 }
 
@@ -103,57 +104,18 @@ namespace AdaptiveTraderUI
             }
         }
 
-        private static void ResolveReflection()
-        {
-            if (_reflectionResolved)
-            {
-                return;
-            }
-
-            _reflectionResolved = true;
-            try
-            {
-                _tradersContainerField = FindField(typeof(MerchantsList), "_tradersContainer");
-                _traderPanelTemplateField = FindField(typeof(MerchantsList), "_traderPanelTemplate");
-                Log.Debug("界面B 反射字段: tradersContainer=" + (_tradersContainerField != null)
-                          + " traderPanelTemplate=" + (_traderPanelTemplateField != null));
-            }
-            catch (Exception ex)
-            {
-                Log.Exception("界面B 反射解析", ex);
-            }
-        }
-
-        private static FieldInfo FindField(Type type, string name)
-        {
-            var current = type;
-            while (current != null)
-            {
-                var field = current.GetField(name, FieldFlags | BindingFlags.DeclaredOnly);
-                if (field != null)
-                {
-                    return field;
-                }
-
-                current = current.BaseType;
-            }
-
-            return null;
-        }
-
         private static RectTransform ResolveContainer(MerchantsList list, out string source)
         {
             source = "none";
 
             try
             {
-                if (_tradersContainerField != null)
+                // SPT 5.0：interop 里原来的私有字段变成可直接访问的属性（RectTransform）。
+                var rect = list._tradersContainer;
+                if (rect != null)
                 {
-                    if (_tradersContainerField.GetValue(list) is RectTransform rect)
-                    {
-                        source = "field _tradersContainer";
-                        return rect;
-                    }
+                    source = "property _tradersContainer";
+                    return rect;
                 }
             }
             catch (Exception ex)
@@ -181,7 +143,7 @@ namespace AdaptiveTraderUI
                 if (found != null)
                 {
                     source = "GameObject.Find";
-                    return found.transform as RectTransform;
+                    return UILayoutTools.ToRect(found.transform);
                 }
             }
             catch (Exception ex)
@@ -199,7 +161,7 @@ namespace AdaptiveTraderUI
             _list = list;
             _container = container;
             _resolveSource = source;
-            _listRect = list.transform as RectTransform;
+            _listRect = UILayoutTools.ToRect(list.transform);
             _dumpPending = ModConfig.DiagnosticDumpEnabled;
 
             if (!_snapshotValid)
@@ -513,10 +475,8 @@ namespace AdaptiveTraderUI
         {
             try
             {
-                if (_traderPanelTemplateField != null && _list != null)
-                {
-                    return _traderPanelTemplateField.GetValue(_list) as Component;
-                }
+                // SPT 5.0：_traderPanelTemplate 是可直接读取的属性（TraderPanel : MonoBehaviour）。
+                return _list == null ? null : _list._traderPanelTemplate;
             }
             catch (Exception ex)
             {
@@ -627,7 +587,8 @@ namespace AdaptiveTraderUI
                         return false;
                     }
 
-                    var wrapper = new GameObject(ViewportObjectName, typeof(RectTransform));
+                    // SPT 5.0：GameObject 构造函数的组件类型参数是 Il2CppSystem.Type（不是 System.Type）。
+                    var wrapper = new GameObject(ViewportObjectName, Il2CppType.Of<RectTransform>());
                     var rect = (RectTransform)wrapper.transform;
                     rect.SetParent(parent, false);
                     var initialVisible = GetVisibleSize();

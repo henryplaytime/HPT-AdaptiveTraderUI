@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.UI.Extensions;
 
 namespace AdaptiveTraderUI
 {
@@ -91,6 +92,15 @@ namespace AdaptiveTraderUI
 
         // ---------------------------------------------------------------- 层级/组件查找
 
+        /// <summary>
+        /// SPT 5.0（IL2CPP）：Transform 的返回类型是基类包装器，转成 RectTransform 请走 TryCast，
+        /// 不要用 as（基类包装器的 CLR 类型不保证就是实际子类）。空引用返回 null。
+        /// </summary>
+        internal static RectTransform ToRect(Transform transform)
+        {
+            return transform == null ? null : transform.TryCast<RectTransform>();
+        }
+
         internal static RectTransform FindDescendant(Transform root, string name, int maxDepth = 10)
         {
             if (root == null || string.IsNullOrEmpty(name))
@@ -113,7 +123,7 @@ namespace AdaptiveTraderUI
 
                     if (string.Equals(current.name, name, StringComparison.Ordinal))
                     {
-                        return current as RectTransform;
+                        return current.TryCast<RectTransform>();
                     }
 
                     if (pair.Value >= maxDepth)
@@ -212,7 +222,9 @@ namespace AdaptiveTraderUI
                         continue;
                     }
 
-                    if (group is GridLayoutGroup || group is HorizontalOrVerticalLayoutGroup)
+                    // SPT 5.0：用 TryCast 判断真实 IL2CPP 类，避免基类包装器上的 is 不可靠。
+                    if (group.TryCast<GridLayoutGroup>() != null
+                        || group.TryCast<HorizontalOrVerticalLayoutGroup>() != null)
                     {
                         continue;
                     }
@@ -290,8 +302,8 @@ namespace AdaptiveTraderUI
 
                 // 卡片实际尺寸：优先 LayoutElement.preferred（布局未刷新时 rect 还是 prefab 的 120x172，
                 // 而 HorizontalLayoutGroup 实际使用 LayoutElement 的 118x168），再退到 rect/sizeDelta。
-                var first = content.childCount > 0 ? content.GetChild(0) as RectTransform : null;
-                var second = content.childCount > 1 ? content.GetChild(1) as RectTransform : null;
+                var first = content.childCount > 0 ? ToRect(content.GetChild(0)) : null;
+                var second = content.childCount > 1 ? ToRect(content.GetChild(1)) : null;
 
                 if (first != null)
                 {
@@ -376,7 +388,7 @@ namespace AdaptiveTraderUI
                     return Vector2.zero;
                 }
 
-                var rect = prefab.transform as RectTransform;
+                var rect = ToRect(prefab.transform);
                 if (rect == null)
                 {
                     return Vector2.zero;
@@ -403,6 +415,23 @@ namespace AdaptiveTraderUI
 
             try
             {
+                // SPT 5.0：UnityEngine.UI.Extensions.FlowLayoutGroup 现在在 interop 程序集里可直接引用，
+                // 数值字段 SpacingX / SpacingY 变成了可读属性；优先走强类型访问。
+                var flow = group == null ? null : group.TryCast<FlowLayoutGroup>();
+                if (flow != null)
+                {
+                    spacing = new Vector2(
+                        Mathf.Max(0f, flow.SpacingX),
+                        Mathf.Max(0f, flow.SpacingY));
+                    var flowPadding = flow.padding;
+                    if (flowPadding != null)
+                    {
+                        padding = flowPadding;
+                    }
+
+                    return true;
+                }
+
                 var type = group.GetType();
                 var flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
@@ -544,7 +573,7 @@ namespace AdaptiveTraderUI
                         return scroll;
                     }
 
-                    current = current.parent as RectTransform;
+                    current = ToRect(current.parent);
                 }
             }
             catch (Exception ex)

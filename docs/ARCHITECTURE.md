@@ -2,6 +2,11 @@
 
 > 本文件描述插件的模块划分与关键实现细节，便于二次开发。所有内容均为本项目的独立实现说明，
 > 不包含游戏反编译源码。
+>
+> **版本提示（v2.0.0 / SPT 5.0）**：文中的 `BaseUnityPlugin` / `Awake` / `BepInEx 5` 等描述属于
+> v1.x（SPT 4.1.6 / Mono）时期的架构。v2.0.0 起插件改为 `BepInXDX`（BepInEx 6）+ IL2CPP + `net10.0`，
+> 入口是 `BasePlugin.Load()`，补丁命名空间是 `SPTushonka.Reflection.Patching`；
+> 迁移差异与逐项改动见 [SPT5-PORT.md](SPT5-PORT.md)。界面几何原理本身未变。
 
 ## 1. 总体结构
 

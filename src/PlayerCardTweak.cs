@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Comfort.Common;
 using EFT.UI;
 using UnityEngine;
 using UnityEngine.UI;
@@ -97,7 +96,9 @@ namespace AdaptiveTraderUI
 
             try
             {
-                var menu = Singleton<MenuUI>.Instance;
+                // SPT 5.0：MenuUI 走 MonoBehaviourSingleton<MenuUI>.Instance（static 属性继承到 MenuUI 上）；
+                // Comfort.Common.Singleton<T> 的 _instance 不再被 MenuUI 使用。
+                var menu = MenuUI.Instance;
                 if (menu != null && menu.TraderScreensGroup != null)
                 {
                     var found = UILayoutTools.FindDescendant(menu.TraderScreensGroup.transform, "Right Person", 10);
@@ -151,7 +152,7 @@ namespace AdaptiveTraderUI
                 return;
             }
 
-            var rect = money as RectTransform;
+            var rect = UILayoutTools.ToRect(money);
             if (rect == null)
             {
                 WarnMissingOnce("Money-Rect", "\"Money\" 的 RectTransform");
@@ -229,7 +230,7 @@ namespace AdaptiveTraderUI
                     tile.gameObject.SetActive(true);
                 }
 
-                var rect = tile as RectTransform;
+                var rect = UILayoutTools.ToRect(tile);
                 if (rect != null && rect.sizeDelta != TileSizeDelta)
                 {
                     rect.sizeDelta = TileSizeDelta;

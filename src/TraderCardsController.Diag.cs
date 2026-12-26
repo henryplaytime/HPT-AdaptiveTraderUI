@@ -5,6 +5,7 @@ using System.Text;
 using BepInEx.Configuration;
 using EFT.UI;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace AdaptiveTraderUI
@@ -41,6 +42,7 @@ namespace AdaptiveTraderUI
         private bool _diagExtraScrollLogged;
         private bool _diagHintLogged;
         private readonly List<string> _diagHistory = new List<string>();
+        private UnityAction<Vector2> _diagScrollHandler;
 
         // 最近一次 ApplyCore 的中间量（供快照引用，避免重复测量产生偏差）
         private int _diagCards;
@@ -131,8 +133,13 @@ namespace AdaptiveTraderUI
                     return;
                 }
 
-                scroll.onValueChanged.RemoveListener(DiagOnScrollValueChanged);
-                scroll.onValueChanged.AddListener(DiagOnScrollValueChanged);
+                if (_diagScrollHandler == null)
+                {
+                    _diagScrollHandler = new Action<Vector2>(DiagOnScrollValueChanged);
+                }
+
+                scroll.onValueChanged.RemoveListener(_diagScrollHandler);
+                scroll.onValueChanged.AddListener(_diagScrollHandler);
                 _diagScrollEndDumped = false;
 
                 if (!_diagHintLogged && ModConfig.DiagnosticDumpEnabled)
@@ -255,8 +262,8 @@ namespace AdaptiveTraderUI
 
                     // v4.2.4：期望的 viewport 是可见区隐藏节点（未启用滚动时是 Container）
                     var expectedViewport = _kaenoFallback && _kaenoViewportRt != null
-                        ? (RectTransform)_kaenoViewportRt
-                        : _contentSnapshot.Parent as RectTransform;
+                        ? _kaenoViewportRt
+                        : UILayoutTools.ToRect(_contentSnapshot.Parent);
                     if (!_diagTargetLogged
                         && ((UnityEngine.Object)expectedViewport == null
                             || _scroll.viewport != expectedViewport
@@ -457,9 +464,9 @@ namespace AdaptiveTraderUI
             var viewport = _scroll != null ? _scroll.viewport : _viewportRt;
             sb.AppendLine("[hierarchy] content=" + RectLine(_content));
             sb.AppendLine("[hierarchy] viewport=" + RectLine(viewport));
-            sb.AppendLine("[hierarchy] content.parent=" + RectLine(_content != null ? _content.parent as RectTransform : null));
+            sb.AppendLine("[hierarchy] content.parent=" + RectLine(_content != null ? UILayoutTools.ToRect(_content.parent) : null));
             sb.AppendLine("[hierarchy] content.parent.parent="
-                          + RectLine(_content != null && _content.parent != null ? _content.parent.parent as RectTransform : null));
+                          + RectLine(_content != null && _content.parent != null ? UILayoutTools.ToRect(_content.parent.parent) : null));
 
             if (_content != null)
             {
@@ -471,14 +478,14 @@ namespace AdaptiveTraderUI
                 sb.AppendLine("[components] viewport components=" + UILayoutTools.ComponentsOf(viewport.gameObject, 400));
             }
 
-            var container = _content == null ? null : _content.parent as RectTransform;
+            var container = _content == null ? null : UILayoutTools.ToRect(_content.parent);
             if (container != null)
             {
                 sb.AppendLine("[components] container components=" + UILayoutTools.ComponentsOf(container.gameObject, 400));
                 sb.AppendLine("[siblings] Container 的其它子节点（含 Right Person）:");
                 for (var i = 0; i < container.childCount; i++)
                 {
-                    var child = container.GetChild(i) as RectTransform;
+                    var child = UILayoutTools.ToRect(container.GetChild(i));
                     if (child == null)
                     {
                         continue;
@@ -507,7 +514,7 @@ namespace AdaptiveTraderUI
 
             for (var i = 0; i < childCount; i++)
             {
-                var child = _content.GetChild(i) as RectTransform;
+                var child = UILayoutTools.ToRect(_content.GetChild(i));
                 if (child == null)
                 {
                     continue;
@@ -564,15 +571,16 @@ namespace AdaptiveTraderUI
             var spawnedBad = new StringBuilder();
             try
             {
-                if (_spawnedCardsField != null && _screen != null)
+                if (_screen != null)
                 {
-                    var list = _spawnedCardsField.GetValue(_screen) as IList;
+                    // SPT 5.0：_spawnedCards 是可直接读取的 IL2CPP List<TraderCard>。
+                    var list = _screen._spawnedCards;
                     if (list != null)
                     {
                         spawnedCount = list.Count;
                         for (var i = 0; i < list.Count; i++)
                         {
-                            var card = list[i] as Component;
+                            var card = list[i];
                             if (card == null)
                             {
                                 spawnedNotChildOfContent++;
@@ -709,7 +717,7 @@ namespace AdaptiveTraderUI
                     return;
                 }
 
-                var child = _content.GetChild(index) as RectTransform;
+                var child = UILayoutTools.ToRect(_content.GetChild(index));
                 if (child == null)
                 {
                     return;
@@ -929,8 +937,8 @@ namespace AdaptiveTraderUI
             // 关键自检 6：ScrollRect 数量与目标
             var srCount = _content.GetComponents<ScrollRect>().Length;
             var expectedViewport = _kaenoFallback && _kaenoViewportRt != null
-                ? (RectTransform)_kaenoViewportRt
-                : _contentSnapshot.Parent as RectTransform;
+                ? _kaenoViewportRt
+                : UILayoutTools.ToRect(_contentSnapshot.Parent);
             var targetOk = _scroll == null
                 ? (!scrollMode && srCount == 0)
                 : (srCount == 1 && expectedViewport != null && _scroll.viewport == expectedViewport && _scroll.content == _content);
@@ -1127,7 +1135,7 @@ namespace AdaptiveTraderUI
                             .Append(mask != null ? "Mask" : string.Empty);
                     }
 
-                    current = current.parent as RectTransform;
+                    current = UILayoutTools.ToRect(current.parent);
                 }
 
                 return sb.Length == 0 ? "<none>" : sb.ToString();
