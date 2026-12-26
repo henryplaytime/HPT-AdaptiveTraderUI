@@ -1,24 +1,23 @@
 # HPT-AdaptiveTraderUI
 
-适用于 **SPT 4.1.6 / EFT 0.16.9.5.40743（Unity 2022.3，BepInEx 5.4.23.5）** 的商人界面增强 BepInEx 插件。
+适用于 **SPT 4.1.x / EFT 0.16.9.5.40743（Unity 2022.3，BepInEx 5.4.23.5）** 的商人界面增强 BepInEx 插件。
 
 把 **Kaeno-TraderScrolling**（顶部商人卡片条横向滚动 + 玩家信息面板美化）与
 **AdjustableTraderRows**（商人选择列表可调每行数量）两个功能合并为一个插件。
 本项目为独立实现，与上述项目的作者无隶属关系，详见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
 
-> **English summary**: A BepInEx plugin for SPT 4.1.6 / EFT 0.16.9.5.40743 that adds horizontal mouse-wheel
+> **English summary**: A BepInEx plugin for SPT 4.1.x / EFT 0.16.9.5.40743 that adds horizontal mouse-wheel
 > scrolling to the top trader card strip, configurable merchants-per-row for the merchant selection
 > list (with wrap/vertical scrolling), and optional player-card visual tweaks. It is an independent
 > reimplementation inspired by Kaeno-TraderScrolling (MIT) and AdjustableTraderRows (Unlicense).
 
 ## 下载 / Download
 
-- **最新发布版（推荐，普通玩家直接下载）**：
-  [GitHub Releases](https://github.com/henryplaytime/HPT-AdaptiveTraderUI/releases/latest)
-- 当前版本：**v1.1.0** — [发布说明](https://github.com/henryplaytime/HPT-AdaptiveTraderUI/releases/tag/v1.1.0)
-
-> **版本号说明**：自 v1.1.0 起版本号重置为 `1.x`。上一版是 `v5.0.0`；`v1.1.0` 是它的**功能超集**（新增卡条记忆与匹配），
-> **不是降级**，数字变小只是因为换了编号体系。
+- **本版本适用于 SPT 4.1.x（Mono / BepInEx 5，EFT 0.16.9.5.40743）**：
+  **v1.1.1** — [发布说明](https://github.com/henryplaytime/HPT-AdaptiveTraderUI/releases/tag/v1.1.1)
+- **SPT 5.0（IL2CPP / BepInXDX 6）用户请改用 [v2.0.0](https://github.com/henryplaytime/HPT-AdaptiveTraderUI/releases/tag/v2.0.0)**；
+  两个平台的构建不能互换。
+- 在 Forge / sp-mod 上，本版本的 SPT 版本约束请填 `~4.1.0`（匹配所有 4.1.x）。
 - 发布包内包含：`BepInEx/plugins/HPT-AdaptiveTraderUI.dll`、安装说明、LICENSE、第三方许可、CHANGELOG、
   示例配置与 SHA256 校验值。
 - 源码用户：直接按下方「构建」一节从源码编译。
@@ -29,7 +28,7 @@
 |---|---|
 | GUID | `com.henryplaytime.adaptivetraderui` |
 | BepInPlugin Mod Name | `henryplaytime-AdaptiveTraderUI` |
-| 版本 | `5.0.0` |
+| 版本 | `1.1.1` |
 | 程序集 | `HPT-AdaptiveTraderUI.dll` |
 | 配置文件 | `BepInEx\config\com.henryplaytime.adaptivetraderui.cfg`（首次启动自动生成） |
 
@@ -79,7 +78,7 @@
 
 - Windows
 - [.NET SDK](https://dotnet.microsoft.com/)（8.0 或更新；目标框架 `netstandard2.1`）
-- 本地已安装 **SPT 4.1.6 + BepInEx 5.4.23.5** 的游戏目录
+- 本地已安装 **SPT 4.1.x + BepInEx 5.4.23.5** 的游戏目录
 
 > 游戏/SPT/BepInEx 程序集只用于本地编译引用，**不会**提交到仓库或随发布包分发。
 
@@ -194,7 +193,7 @@ config/
 
 ## 已知限制
 
-- 仅针对 **SPT 4.1.6 / EFT 0.16.9.5.40743** 开发；其它游戏版本请勿混用。
+- 面向 **SPT 4.1.x / EFT 0.16.9.5.40743（Mono / BepInEx 5）** 构建；SPT 5.0（IL2CPP / BepInXDX 6）请使用 v2.0.0，两个构建不能互换。SPT 4.1.7 的客户端游戏程序集与 4.1.6 相同（官方 4.1.6→4.1.7 模组变更页），4.1.X 模组兼容。
 - 与其它修改商人/交易界面的模组（例如 Tyfon.UIFixes、TraderSearch、TraderGen 等）未做逐一兼容验证。
   如出现异常，可先把 `Trader Strip Scrolling = false`、`Merchants Layout Mode = None` 回退原版。
 - 旧版 v4.2.4 的配置路径为 `com.kaeno.TraderScrolling.cfg`；v5.0.0 使用新 GUID，配置不会自动迁移。

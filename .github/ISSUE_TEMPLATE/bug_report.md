@@ -8,7 +8,7 @@ assignees: ""
 
 ## 环境 / Environment
 
-- SPT 版本：<!-- 例如 SPT 4.1.6 -->
+- SPT 版本：<!-- 例如 SPT 4.1.x -->
 - EFT 版本：<!-- 例如 EFT 1.0.x -->
 - 插件版本：<!-- 例如 HPT-AdaptiveTraderUI 5.0.0 -->
 - BepInEx 版本：<!-- 例如 5.4.23.5 -->

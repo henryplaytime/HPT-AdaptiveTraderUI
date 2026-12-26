@@ -1,4 +1,4 @@
-## ===== HPT-AdaptiveTraderUI v1.1.0 示例配置 =====
+## ===== HPT-AdaptiveTraderUI v1.1.1 示例配置 =====
 ## 首次启动游戏后，BepInEx 会自动生成并使用：
 ##   BepInEx\config\com.henryplaytime.adaptivetraderui.cfg
 ## 本文件仅仅是示例，请不要用它覆盖你已经改过的 cfg（会丢失你的设置）。

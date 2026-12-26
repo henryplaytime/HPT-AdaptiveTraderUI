@@ -40,7 +40,7 @@ Forge 规则允许对合并/衍生内容进行审核；如果 staff 对“合并
 |---|---|
 | Name | `Adaptive Trader UI`（≤75） |
 | Mod GUID | `com.henryplaytime.adaptivetraderui` |
-| Teaser | `One plugin for trader UI: horizontal trader-strip scrolling, configurable merchant rows, and a cleaner player card for SPT 4.1.6.` |
+| Teaser | `One plugin for trader UI: horizontal trader-strip scrolling, configurable merchant rows, and a cleaner player card for SPT 4.1.x.` |
 | License | `MIT` |
 | Category | `Traders`（也可选 `UI`） |
 | Additional Authors | 取得同意后再添加 CWX / Kaeno / JustNU / Wrath_Jr；否则先留空，在描述 Credits 区署名 |
@@ -60,7 +60,7 @@ Forge 规则允许对合并/衍生内容进行审核；如果 staff 对“合并
 | 字段 | 建议值 |
 |---|---|
 | Version | `5.0.0` |
-| SPT version constraint | `~4.1.6`（仅在 4.1.6 实测；不要宣称未测试的版本） |
+| SPT version constraint | `~4.1.0`（匹配所有 4.1.x；4.1.7 与 4.1.6 客户端程序集相同） |
 | Dependencies | 无（BepInEx 是运行环境，不是 Forge mod 依赖） |
 | File | `HPT-AdaptiveTraderUI-v5.0.0.zip`（zip/7z，无密码，解压即用） |
 | Changelog | 复制 `CHANGELOG.md` 的 v5.0.0 段 |

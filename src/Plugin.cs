@@ -11,7 +11,7 @@ namespace AdaptiveTraderUI
     /// Forge 要求：
     ///   - GUID 使用本项目自己的反向域名：com.henryplaytime.adaptivetraderui
     ///   - [BepInPlugin] 名称必须是 "用户名-ModName"：henryplaytime-AdaptiveTraderUI
-    ///   - 版本号必须与 csproj / 发布包 / Forge 页面一致：1.1.0
+    ///   - 版本号必须与 csproj / 发布包 / Forge 页面一致：1.1.1
     ///
     /// 配置文件名由 GUID 派生：BepInEx\config\com.henryplaytime.adaptivetraderui.cfg
     ///
@@ -24,7 +24,7 @@ namespace AdaptiveTraderUI
     {
         public const string PluginGuid = "com.henryplaytime.adaptivetraderui";
         public const string PluginName = "henryplaytime-AdaptiveTraderUI";
-        public const string PluginVersion = "1.1.0";
+        public const string PluginVersion = "1.1.1";
 
         private const string LegacyKaenoPluginFileName = "Kaeno-TraderScrolling.dll";
 
