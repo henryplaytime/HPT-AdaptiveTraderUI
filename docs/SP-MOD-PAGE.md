@@ -89,7 +89,7 @@ To compare against vanilla, set `Trader Strip Scrolling = false` and `Merchants 
 
 **Requires SPT 5.0 / EFT 1.3.5.1.48982 (IL2CPP).** Not compatible with other game versions.
 
-- **I'm on SPT 4.1.x (Mono / BepInEx 5):** use **v1.1.0** instead. The two builds are not interchangeable.
+- **I'm on SPT 4.1.x (Mono / BepInEx 5):** use **v1.1.1** (Versions tab on The Forge). The two builds are not interchangeable.
 - **Config from v1.x:** path and key names are unchanged; existing configs carry over.
 - **Other trader UI mods:** not individually verified. If something conflicts, turn off the relevant feature.
 - **Old plugins:** the plugin detects `Kaeno-TraderScrolling.dll` at startup and refuses to enable patches until you remove it.

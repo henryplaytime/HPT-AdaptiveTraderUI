@@ -73,7 +73,7 @@ $hash = (Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash
     '',
     "# 说明：把本压缩包内的 BepInEx 文件夹解压到 SPT 5.0 游戏根目录（与 EscapeFromTarkov.exe 同级）；",
     "# 旧的 Kaeno-TraderScrolling.dll / AdjustableTraderRows.dll / Kaeno-AdaptiveTraderUI.dll 必须先删除或改名。",
-    "# 本包仅适用于 SPT 5.0（IL2CPP / BepInXDX 6）；SPT 4.1.x 请使用 v1.1.0。"
+    "# 本包仅适用于 SPT 5.0（IL2CPP / BepInXDX 6）；SPT 4.1.x 请使用 v1.1.1。"
 ) | Set-Content -LiteralPath (Join-Path $stage 'SHA256SUMS.txt') -Encoding UTF8
 
 $zip = Join-Path $artifacts ("$assemblyName-v$version.zip")

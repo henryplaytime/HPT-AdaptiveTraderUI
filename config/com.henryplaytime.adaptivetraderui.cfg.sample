@@ -4,7 +4,7 @@
 ## 本文件仅仅是示例，请不要用它覆盖你已经改过的 cfg（会丢失你的设置）。
 ## 旧版 v4.2.4 的配置路径是 BepInEx\config\com.kaeno.TraderScrolling.cfg；
 ## v5.0.0 起改用独立 GUID，配置键名与路径沿用（v1.x → v2.0.0 配置可直接沿用）。
-## v2.0.0 仅支持 SPT 5.0（BepInXDX 6 / net10.0）；SPT 4.1.x 请使用 v1.1.0。
+## v2.0.0 仅支持 SPT 5.0（BepInXDX 6 / net10.0）；SPT 4.1.x 请使用 v1.1.1。
 
 [Config]
 
