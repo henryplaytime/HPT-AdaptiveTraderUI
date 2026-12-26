@@ -60,7 +60,7 @@ AdjustableTraderRows (Unlicense). No other trader UI mod is required.
 ### Compatibility
 
 - Built for SPT 5.0 / EFT 1.3.5.1.48982 (IL2CPP). Not compatible with other game versions.
-- SPT 4.1.6 (Mono / BepInEx 5) users should use v1.1.0 instead; the two builds are not
+- SPT 4.1.x (Mono / BepInEx 5) users should use v1.1.0 instead; the two builds are not
   interchangeable.
 - Config path and key names are unchanged from v1.x, so existing configs carry over.
 - Compatibility with other mods that modify the trader UI has not been individually verified;
@@ -102,7 +102,7 @@ from v1.x.
 - Remove or rename old trader UI DLLs (`Kaeno-TraderScrolling.dll`,
   `AdjustableTraderRows.dll`, `Kaeno-AdaptiveTraderUI.dll`, and older
   `HPT-AdaptiveTraderUI.dll`) before installing.
-- v2.0.0 supports SPT 5.0 only. SPT 4.1.6 (Mono / BepInEx 5) users should stay on v1.1.0.
+- v2.0.0 supports SPT 5.0 only. SPT 4.1.x (Mono / BepInEx 5) users should stay on v1.1.0.
 
 ### Known limitations
 

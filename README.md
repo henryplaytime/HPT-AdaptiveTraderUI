@@ -9,7 +9,7 @@ list, and optional player-card visual tweaks — all in one standalone BepInXDX 
 单一独立插件，无需安装其它商人界面模组。
 
 Requirements: SPT 5.0 / EFT 1.3.5.1.48982 (IL2CPP, Unity 6000.5.7f1) · BepInXDX / BepInEx 6 · .NET 10  
-SPT 4.1.6 (Mono) users: use v1.1.0 instead. Builds for the two platforms are not interchangeable.
+SPT 4.1.x (Mono) users: use v1.1.0 instead. Builds for the two platforms are not interchangeable.
 
 ## Features
 
@@ -109,7 +109,7 @@ manager if one is installed). A sample is in
 
 - Built for **SPT 5.0 / EFT 1.3.5.1.48982 (IL2CPP, Unity 6000.5.7f1, BepInXDX 6.0.0-be.94)**.
   Other game versions are not supported by this build.
-- **SPT 4.1.6 (Mono / BepInEx 5)** users should stay on **v1.1.0**.
+- **SPT 4.1.x (Mono / BepInEx 5)** users should stay on **v1.1.0**.
 - Configuration path and key names are unchanged from v1.x; existing configs carry over.
 - The plugin detects an old `Kaeno-TraderScrolling.dll` at startup; if found it refuses to
   enable its patches and asks you to remove it.

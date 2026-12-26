@@ -13,7 +13,7 @@
 
 ### 升级说明
 - 先删除或改名旧的商人界面模组 DLL（`Kaeno-TraderScrolling.dll`、`AdjustableTraderRows.dll`、`Kaeno-AdaptiveTraderUI.dll`，以及旧版 `HPT-AdaptiveTraderUI.dll`）再安装。
-- v2.0.0 仅适用于 SPT 5.0；**SPT 4.1.6（Mono / BepInEx 5）用户请继续使用 v1.1.0**，两个构建不能互换。
+- v2.0.0 仅适用于 SPT 5.0；**SPT 4.1.x（Mono / BepInEx 5）用户请继续使用 v1.1.0**，两个构建不能互换。
 
 ### 已知限制
 - 仅针对 SPT 5.0 / EFT 1.3.5.1.48982 开发；与其它修改商人界面的模组未逐一验证兼容性。

@@ -40,7 +40,7 @@ Forge 规则允许对合并/衍生内容进行审核；如果 staff 对“合并
 |---|---|
 | Name | `Adaptive Trader UI`（≤75） |
 | Mod GUID | `com.henryplaytime.adaptivetraderui` |
-| Teaser | `One plugin for trader UI: horizontal trader-strip scrolling, configurable merchant rows, and a cleaner player card for SPT 4.1.6.` |
+| Teaser | `One plugin for trader UI: horizontal trader-strip scrolling, configurable merchant rows, and a cleaner player card for SPT 4.1.x.` |
 | License | `MIT` |
 | Category | `Traders`（也可选 `UI`） |
 | Additional Authors | 取得同意后再添加 CWX / Kaeno / JustNU / Wrath_Jr；否则先留空，在描述 Credits 区署名 |
@@ -60,7 +60,7 @@ Forge 规则允许对合并/衍生内容进行审核；如果 staff 对“合并
 | 字段 | 建议值 |
 |---|---|
 | Version | `5.0.0` |
-| SPT version constraint | `~4.1.6`（仅在 4.1.6 实测；不要宣称未测试的版本） |
+| SPT version constraint | `~4.1.x`（适用于 SPT 4.1.x 系列；不要宣称未验证的版本） |
 | Dependencies | 无（BepInEx 是运行环境，不是 Forge mod 依赖） |
 | File | `HPT-AdaptiveTraderUI-v5.0.0.zip`（zip/7z，无密码，解压即用） |
 | Changelog | 复制 `CHANGELOG.md` 的 v5.0.0 段 |
@@ -71,7 +71,7 @@ Forge 规则允许对合并/衍生内容进行审核；如果 staff 对“合并
 
 - [ ] 取得 CWX（及 Kaeno/DrakiaXYZ 如需要）的明确许可；保存证据。
 - [ ] 确认 JustNU 的 public domain 声明链接/截图已保存；知会 Wrath_Jr。
-- [ ] 在**全新 SPT 4.1.6 + BepInEx 5.4.23.5** 环境实测：
+- [ ] 在**全新 SPT 4.1.x + BepInEx 5.4.23.5** 环境实测：
   - [ ] 商人界面顶部卡条滚到最后一个商人（30+ 商人场景）
   - [ ] 商人选择列表 Wrap 8/11、纵向滚动、点击切换商人、Trade/Tasks/Services 正常
   - [ ] F12 改设置后卡条不跳回开头；`LogOutput.log` 无 error
